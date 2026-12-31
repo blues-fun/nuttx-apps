@@ -25,6 +25,7 @@
  ****************************************************************************/
 
 #include <nuttx/config.h>
+#include <nuttx/lib/lib.h>
 #include <nuttx/video/video.h>
 
 #include <inttypes.h>
@@ -620,7 +621,7 @@ static int nxcamera_cmd_help(FAR struct nxcamera_s *pcam, FAR char *parg)
 
 int main(int argc, FAR char *argv[])
 {
-  char                  buffer[LINE_MAX];
+  FAR char             *buffer;
   int                   len;
   int                   x;
   bool                  running = true;
@@ -644,6 +645,14 @@ int main(int argc, FAR char *argv[])
       return -ENOMEM;
     }
 
+  buffer = lib_get_tempbuffer(LINE_MAX);
+  if (buffer == NULL)
+    {
+      nxcamera_release(pcam);
+      printf("Error: lib_get_tempbuffer failed\n");
+      return -ENOMEM;
+    }
+
   /* Loop until the user exits */
 
   while (running)
@@ -655,7 +664,7 @@ int main(int argc, FAR char *argv[])
 
       /* Read a line from the terminal */
 
-      len = readline_stream(buffer, sizeof(buffer),
+      len = readline_stream(buffer, LINE_MAX,
                             stdin, stdout);
       if (len > 0)
         {
@@ -717,6 +726,7 @@ int main(int argc, FAR char *argv[])
   /* Release the NxCamera context */
 
   nxcamera_release(pcam);
+  lib_put_tempbuffer(buffer);
 
   return OK;
 }
