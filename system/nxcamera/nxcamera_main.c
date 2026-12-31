@@ -699,9 +699,9 @@ int main(int argc, FAR char *argv[])
                           g_nxcamera_cmds[x].pfunc(pcam, arg);
                         }
 
-                      /* Test if it is a quit command */
+                      /* Match by name, identical handlers may be folded */
 
-                      if (g_nxcamera_cmds[x].pfunc == nxcamera_cmd_quit)
+                      if (strcmp(cmd, "q") == 0 || strcmp(cmd, "quit") == 0)
                         {
                           running = false;
                         }
